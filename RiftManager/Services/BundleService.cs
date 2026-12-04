@@ -1,11 +1,11 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Reflection;
 using System.Threading.Tasks;
-using RiftManager.Views.Models;
-using RiftManager.Views.Interfaces;
+using RiftManager.Models;
+using RiftManager.Parsers;
 using RiftManager.Services;
 using RiftManager.Utils;
 using Newtonsoft.Json.Linq;

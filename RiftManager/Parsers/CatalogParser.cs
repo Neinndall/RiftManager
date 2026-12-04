@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO; // Necesario para Path.GetFileName
 using System.Linq; // Necesario para .Select
@@ -6,7 +6,7 @@ using Newtonsoft.Json.Linq; // Cambiado desde System.Text.Json
 using System.Text.RegularExpressions;
 using RiftManager.Services; // Para LogService
 
-namespace RiftManager.Views.Interfaces
+namespace RiftManager.Parsers
 {
     public class CatalogParser
     {

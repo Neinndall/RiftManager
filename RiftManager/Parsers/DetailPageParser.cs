@@ -1,13 +1,13 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
-using RiftManager.Views.Models;
+using RiftManager.Models;
 using RiftManager.Services;
 using RiftManager.Utils;
 
-namespace RiftManager.Views.Interfaces
+namespace RiftManager.Parsers
 {
     public class DetailPageParser
     {

@@ -1,0 +1,60 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="RiftManager.Views.Dialogs.ManualScrapeDialog"
+        Title="Scrape Custom Event URL"
+        Width="540"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        Background="#0B0F15"
+        Icon="avares://RiftManager/Resources/Img/logo.ico">
+
+  <Border BorderBrush="#2A364B" BorderThickness="1" CornerRadius="8" Background="#0E131B">
+    <Grid RowDefinitions="Auto,Auto,Auto">
+      <!-- Header -->
+      <Border Grid.Row="0" Background="#111722" BorderBrush="#1C2433" BorderThickness="0,0,0,1" Padding="20,16">
+        <StackPanel Spacing="4">
+          <TextBlock Text="MANUAL URL SCRAPER"
+                     FontSize="10" FontWeight="Bold" LetterSpacing="1.2"
+                     Foreground="#38BDF8" />
+          <TextBlock Text="Download Assets from a Custom Riot URL"
+                     FontSize="16" FontWeight="Bold"
+                     Foreground="#F1F5F9" />
+          <TextBlock Text="Paste any Riot embed, metagame, or comic URL (e.g. embed.rgpub.io) to probe its Unity catalog or scrape its web assets."
+                     FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <!-- Inputs -->
+      <StackPanel Grid.Row="1" Margin="20,16" Spacing="12">
+        <StackPanel Spacing="5">
+          <TextBlock Text="EVENT / EMBED URL" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
+          <TextBox x:Name="UrlTextBox"
+                   Watermark="https://embed.rgpub.io/..."
+                   KeyDown="Input_KeyDown" />
+        </StackPanel>
+
+        <StackPanel Spacing="5">
+          <TextBlock Text="CUSTOM NAME (OPTIONAL)" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
+          <TextBox x:Name="TitleTextBox"
+                   Watermark="e.g. hall-of-legends-2026"
+                   KeyDown="Input_KeyDown" />
+        </StackPanel>
+
+        <TextBlock x:Name="ValidationErrorText"
+                   Text=""
+                   FontSize="11"
+                   Foreground="#F87171"
+                   IsVisible="False" />
+      </StackPanel>
+
+      <!-- Footer -->
+      <Border Grid.Row="2" Background="#0B0F15" BorderBrush="#1C2433" BorderThickness="0,1,0,0" Padding="20,12">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+          <Button Content="Cancel" Classes="subtle" Click="Cancel_Click" />
+          <Button Content="Scrape &amp; Download" Classes="gold" Click="Confirm_Click" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Border>
+</Window>

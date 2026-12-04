@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using Newtonsoft.Json.Linq;
-using RiftManager.Views.Models;
+using RiftManager.Models;
 using RiftManager.Utils;
 
-namespace RiftManager.Views.Interfaces
+namespace RiftManager.Parsers
 {
     public class NavigationParser
     {

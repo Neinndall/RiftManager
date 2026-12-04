@@ -4,10 +4,11 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
-using RiftManager.Views.Models;
+using RiftManager.Models;
 using RiftManager.Services;
-using RiftManager.Views.Interfaces;
+using RiftManager.Parsers;
 using RiftManager.Utils;
 
 namespace RiftManager.Services
@@ -40,8 +41,12 @@ namespace RiftManager.Services
         public async Task<string> ProcessEventAsync(
             EventDetails currentEvent,
             string assetsRootFolderPath,
-            MainEventLink selectedMainEventLink = null)
+            MainEventLink selectedMainEventLink = null,
+            IProgress<string> statusProgress = null,
+            CancellationToken cancellationToken = default)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             // Prepare the main URL for processing, which will be the user's choice or the only existing one.
             string urlToProcess = (selectedMainEventLink != null) ? selectedMainEventLink.Url : null;
             string metagameIdToProcess = (selectedMainEventLink != null) ? selectedMainEventLink.MetagameId : null;
@@ -49,18 +54,19 @@ namespace RiftManager.Services
             // --- FORCE FRESH CATALOG FOR SELECTED LINK ---
             if (!string.IsNullOrEmpty(urlToProcess))
             {
+                statusProgress?.Report("Probing event catalog...");
                 // v1.2.0: single normalization point (was inline Replace here +
                 // stripping in NavigationParser -> "//" URLs).
                 string scrapUrl = UrlNormalizer.NormalizeEmbedUrl(urlToProcess);
 
-                // Si hay un link seleccionado, borramos el catálogo viejo para no heredar basura (ej: del comic1)
+                // Si hay un link seleccionado, borramos el catÃ¡logo viejo para no heredar basura (ej: del comic1)
                 if (selectedMainEventLink != null)
                 {
                     _logService.Log($"[EventProcessor] User selected a specific link. Clearing old catalog info and fetching fresh catalog for: {scrapUrl}");
                     currentEvent.CatalogInformation = null;
                 }
 
-                // Si no tenemos catálogo (porque lo acabamos de borrar o no existía), buscamos el nuevo.
+                // Si no tenemos catÃ¡logo (porque lo acabamos de borrar o no existÃ­a), buscamos el nuevo.
                 if (currentEvent.CatalogInformation == null)
                 {
                     string newCatalogUrl = await _webScraper.GetCatalogBaseUrl(scrapUrl, selectedMainEventLink?.Title);
@@ -113,24 +119,24 @@ namespace RiftManager.Services
             }
 
             // Logic for Bundles and Audios (Events with Catalog)
-            // Preparamos un ID de filtrado más completo recolectando metadatos de TODO el evento
+            // Preparamos un ID de filtrado mÃ¡s completo recolectando metadatos de TODO el evento
             var filterKeywordsList = new List<string>();
             
-            // 1. Incluimos palabras del título del evento descompuestas
+            // 1. Incluimos palabras del tÃ­tulo del evento descompuestas
             if (!string.IsNullOrEmpty(currentEvent.Title))
             {
                 var titleWords = Regex.Split(currentEvent.Title, @"[^a-zA-Z0-9]").Where(w => w.Length > 2);
                 filterKeywordsList.AddRange(titleWords);
             }
 
-            // 2. Incluimos el ID de navegación descompuesto
+            // 2. Incluimos el ID de navegaciÃ³n descompuesto
             if (!string.IsNullOrEmpty(currentEvent.NavigationItemId))
             {
                 var navWords = currentEvent.NavigationItemId.Split('-').Where(w => w.Length > 2);
                 filterKeywordsList.AddRange(navWords);
             }
 
-            // 3. ¡IMPORTANTE! Incluimos los Metagame IDs y Títulos de TODOS los links del evento
+            // 3. Â¡IMPORTANTE! Incluimos los Metagame IDs y TÃ­tulos de TODOS los links del evento
             if (currentEvent.MainEventLinks != null)
             {
                 foreach (var link in currentEvent.MainEventLinks)
@@ -161,7 +167,7 @@ namespace RiftManager.Services
                 }
                 catch (UriFormatException)
                 {
-                    _logService.LogWarning($"[EventProcessor] URL con formato inválido al preparar palabras clave de filtrado: {urlToProcess}");
+                    _logService.LogWarning($"[EventProcessor] URL con formato invÃ¡lido al preparar palabras clave de filtrado: {urlToProcess}");
                 }
             }
             
@@ -184,6 +190,8 @@ namespace RiftManager.Services
                 _logService.LogDebug($"[EventProcessor] Using metagame subfolder: {selectedMainEventLink.MetagameId}");
             }
             Directory.CreateDirectory(eventBaseDir);
+
+            cancellationToken.ThrowIfCancellationRequested();
 
             List<string> fetchedBundleUrls = await _bundleService.GetBundleUrlsFromCatalog(
                     currentEvent.CatalogInformation?.CatalogJsonUrl ?? string.Empty,
@@ -209,8 +217,11 @@ namespace RiftManager.Services
                 string bundlesSavePath = Path.Combine(eventBaseDir, "Bundles");
                 Directory.CreateDirectory(bundlesSavePath);
 
-                foreach (string bundleUrl in fetchedBundleUrls)
+                for (int i = 0; i < fetchedBundleUrls.Count; i++)
                 {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    string bundleUrl = fetchedBundleUrls[i];
+                    statusProgress?.Report($"Downloading Unity bundles ({i + 1}/{fetchedBundleUrls.Count})...");
                     try
                     {
                         await _assetDownloader.DownloadBundle(bundleUrl, bundlesSavePath);
@@ -221,14 +232,18 @@ namespace RiftManager.Services
                     }
                 }
 
+                cancellationToken.ThrowIfCancellationRequested();
                 string extractedAssetsPath = Path.Combine(eventBaseDir, "ExtractedAssets");
                 Directory.CreateDirectory(extractedAssetsPath);
-                
+
+                statusProgress?.Report("Extracting Unity bundles with AssetStudio...");
                 await _bundleService.ExtractAssetsForEvent(
                     selectedMainEventLink?.MetagameId ?? currentEvent.NavigationItemId, 
                     bundlesSavePath, 
                     extractedAssetsPath);
 
+                cancellationToken.ThrowIfCancellationRequested();
+                statusProgress?.Report("Scanning and downloading Riot audio clips...");
                 string audioSavePath = Path.Combine(extractedAssetsPath, "Audio");
                 await _riotAudioLoader.ProcessAndDownloadAudioUrls(
                     extractedAssetsPath,
@@ -240,6 +255,8 @@ namespace RiftManager.Services
                 // Only if NO bundles were found from the catalog, attempt with the selected main URL
                 if (!string.IsNullOrEmpty(urlToProcess)) // Use the selected or only available URL
                 {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    statusProgress?.Report("Scraping Nuxt web embed assets...");
                     _logService.Log($"[EventProcessor] Attempting to get assets from main URL: {urlToProcess}");
                     string embedScraperTempDir = Path.Combine(eventBaseDir, "EmbedScrapedContent");
                     Directory.CreateDirectory(embedScraperTempDir);
@@ -250,6 +267,9 @@ namespace RiftManager.Services
                     _logService.LogWarning($"[EventProcessor] Event '{currentEvent.Title}' does not contain catalog.bin or valid main URLs to process advanced assets.");
                 }
             }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            statusProgress?.Report("Downloading event imagery and additional assets...");
 
             // Logic for downloading main assets (background images, icons, additional assets)
             if (!string.IsNullOrEmpty(currentEvent.BackgroundUrl))
@@ -268,8 +288,11 @@ namespace RiftManager.Services
                 Directory.CreateDirectory(additionalAssetsDestinationFolder);
                 _logService.Log($"[EventProcessor] Downloading {currentEvent.AdditionalAssetUrls.Count} additional assets...");
 
-                foreach (string assetUrl in currentEvent.AdditionalAssetUrls)
+                for (int i = 0; i < currentEvent.AdditionalAssetUrls.Count; i++)
                 {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    string assetUrl = currentEvent.AdditionalAssetUrls[i];
+                    statusProgress?.Report($"Downloading additional assets ({i + 1}/{currentEvent.AdditionalAssetUrls.Count})...");
                     try
                     {
                         if (assetUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase) &&

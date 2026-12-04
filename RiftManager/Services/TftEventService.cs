@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
-using RiftManager.Views.Models;
+using RiftManager.Models;
 using RiftManager.Utils;
 
 namespace RiftManager.Services
@@ -54,7 +54,10 @@ namespace RiftManager.Services
                         if (!string.IsNullOrEmpty(eventId) && !string.IsNullOrEmpty(url))
                         {
                             // Use eventId as both title and navigationItemId for these events
-                            EventDetails tftEvent = new EventDetails(eventId, eventId);
+                            EventDetails tftEvent = new EventDetails(eventId, eventId)
+                            {
+                                IsTftEvent = true
+                            };
 
                             // v1.2.0: normalize via UrlNormalizer ({bcplocale} -> en-us, no "//").
                             string finalUrl = UrlNormalizer.NormalizeEmbedUrl(url);

@@ -6,7 +6,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using RiftManager.Views.Models;
+using RiftManager.Models;
 using RiftManager.Services;
 
 namespace RiftManager.Services

@@ -1,6 +1,6 @@
-﻿// RiftManager.Views.Models/EventDetails.cs
+// RiftManager.Models/EventDetails.cs
 
-namespace RiftManager.Views.Models
+namespace RiftManager.Models
 {
     /// <summary>
     /// Event kinds handled by the app. Why: v1.1.x guessed the pipeline from
@@ -81,6 +81,8 @@ namespace RiftManager.Views.Models
 
         public List<string> AdditionalAssetUrls { get; set; } = new List<string>();
         public bool HasMainEmbedUrl { get; set; }
+        public bool IsTftEvent { get; set; }
+        public bool IsManualEvent { get; set; }
 
         public CatalogData CatalogInformation { get; set; }
     }

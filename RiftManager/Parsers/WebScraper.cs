@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using RiftManager.Services;
 using RiftManager.Utils;
 
-namespace RiftManager.Views.Interfaces
+namespace RiftManager.Parsers
 {
     public class WebScraper
     {

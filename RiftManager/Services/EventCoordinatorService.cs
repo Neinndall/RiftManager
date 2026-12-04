@@ -1,12 +1,12 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
-using RiftManager.Views.Models;
-using RiftManager.Views.Interfaces;
+using RiftManager.Models;
+using RiftManager.Parsers;
 using RiftManager.Services;
 
 namespace RiftManager.Services
