@@ -50,25 +50,6 @@ Designed for fast datamining and asset archiving workflows, RiftManager automati
 
 ---
 
-## Project Architecture
-
-```text
-RiftManager/
-├── Models/          # EventDetails, CatalogData, LogEntry, DownloadedAssetItem
-├── Parsers/         # NavigationParser, DetailPageParser, WebScraper, CatalogParser
-├── Services/        # EventCoordinator, EventProcessor, BundleService, EmbedAssetScraper,
-│                    # RiotAudioLoader, TftEventService, AssetDownloader, ManifestService
-├── Styles/          # DarkTheme.axaml (Obsidian + Hextech Studio palette)
-├── Utils/           # UrlNormalizer, DirectoriesCreator, EmbeddedResourceManager, Helpers
-├── Views/
-│   ├── Dialogs/     # LinkSelectionDialog, ManualScrapeDialog
-│   ├── ViewModels/  # MainWindowViewModel, EventItemViewModel
-│   └── MainWindow   # Main Avalonia Studio window
-└── Resources/       # App icon (logo.ico / logo.png), BinToJson.exe, AssetStudio
-```
-
----
-
 ## Getting Started
 
 ### Prerequisites
