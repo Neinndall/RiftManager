@@ -55,14 +55,6 @@ Designed for fast datamining and asset archiving workflows, RiftManager automati
 ### Prerequisites
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (Windows)
 
-### Build & Run
-```bash
-git clone https://github.com/Neinndall/RiftManager.git
-cd RiftManager/RiftManager
-dotnet build -c Release
-dotnet run -c Release
-```
-
 ---
 
 ## Dependencies & Credits
