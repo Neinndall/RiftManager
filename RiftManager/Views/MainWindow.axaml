@@ -1,0 +1,800 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        x:Class="RiftManager.Views.MainWindow"
+        Title="RiftManager"
+        Width="1380"
+        Height="820"
+        MinWidth="1020"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgDeep}"
+        Foreground="{StaticResource TextPrimary}"
+        Icon="avares://RiftManager/Resources/Img/logo.ico">
+
+  <Grid RowDefinitions="Auto,*,Auto">
+
+    <!-- ================================================================ -->
+    <!-- UNIFIED SLEEK IDE HEADER (MENU + QUICK ACTIONS, PAKFORGE STYLE)  -->
+    <!-- ================================================================ -->
+    <Border Grid.Row="0"
+            Background="{StaticResource BgRail}"
+            BorderBrush="{StaticResource BorderHairline}"
+            BorderThickness="0,0,0,1"
+            Padding="10,6">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <!-- Clean Inline Menu (PakForge Style) -->
+        <Menu Grid.Column="0" VerticalAlignment="Center">
+          <MenuItem Header="_File">
+            <MenuItem Header="Open Assets Folder" Command="{Binding OpenAssetsRootFolderCommand}" />
+            <MenuItem Header="Open Logs Folder" Command="{Binding OpenLogsFolderCommand}" />
+            <Separator />
+            <MenuItem Header="Exit" Click="Exit_Click" />
+          </MenuItem>
+
+          <MenuItem Header="_Events">
+            <MenuItem Header="Refresh Events" Command="{Binding LoadEventsCommand}" />
+            <MenuItem Header="Scrape Custom URL..." Click="OpenManualScrape_Click" />
+            <Separator />
+            <MenuItem Header="Download Selected Event" Command="{Binding DownloadSelectedEventCommand}" IsEnabled="{Binding HasSelectedEvent}" />
+            <MenuItem Header="Open Event Folder" Command="{Binding OpenSelectedEventFolderCommand}" IsEnabled="{Binding HasSelectedEvent}" />
+            <MenuItem Header="Copy Navigation ID" Click="CopyNavId_Click" IsEnabled="{Binding HasSelectedEvent}" />
+            <Separator />
+            <MenuItem Header="Back to Dashboard" Command="{Binding ClearSelectionCommand}" IsEnabled="{Binding HasSelectedEvent}" />
+          </MenuItem>
+
+          <MenuItem Header="_Tools">
+            <MenuItem Header="Download Riot Manifests" Command="{Binding DownloadRiotManifestsCommand}" IsEnabled="{Binding IsManifestButtonEnabled}" />
+            <Separator />
+            <MenuItem Header="Copy Output Console" Click="CopyLogs_Click" />
+            <MenuItem Header="Clear Output Console" Command="{Binding ClearLogsCommand}" />
+          </MenuItem>
+
+          <MenuItem Header="_View">
+            <MenuItem Header="Output Console" ToggleType="CheckBox" IsChecked="{Binding IsConsoleExpanded, Mode=OneWay}" Click="ToggleConsole_Click" />
+            <Separator />
+            <MenuItem Header="Filter Events">
+              <MenuItem Header="All Events" Command="{Binding SetFilterCommand}" CommandParameter="All" />
+              <MenuItem Header="League of Legends" Command="{Binding SetFilterCommand}" CommandParameter="LoL" />
+              <MenuItem Header="Teamfight Tactics" Command="{Binding SetFilterCommand}" CommandParameter="TFT" />
+              <MenuItem Header="Unity Catalog" Command="{Binding SetFilterCommand}" CommandParameter="Unity" />
+              <MenuItem Header="Web Embed" Command="{Binding SetFilterCommand}" CommandParameter="Embed" />
+            </MenuItem>
+            <MenuItem Header="Clear Search" Command="{Binding ClearSearchCommand}" />
+          </MenuItem>
+        </Menu>
+
+        <!-- Right Quick Actions Capsule -->
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+          <Button Classes="subtle"
+                  Command="{Binding LoadEventsCommand}"
+                  ToolTip.Tip="Reload active League of Legends and TFT events">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Width="13" Height="13" Foreground="{StaticResource AccentCyan}"
+                        Data="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" />
+              <TextBlock Text="Refresh" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="subtle"
+                  Click="OpenManualScrape_Click"
+                  ToolTip.Tip="Paste any custom Riot embed or comic URL to scrape directly">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Width="13" Height="13" Foreground="#C084FC"
+                        Data="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z" />
+              <TextBlock Text="Scrape URL" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="subtle"
+                  Command="{Binding DownloadRiotManifestsCommand}"
+                  IsEnabled="{Binding IsManifestButtonEnabled}"
+                  ToolTip.Tip="{Binding ManifestButtonTooltip}"
+                  ToolTip.ShowOnDisabled="True">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Width="13" Height="13" Foreground="{StaticResource AccentGoldBright}"
+                        Data="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+              <TextBlock Text="Riot Manifests" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="subtle"
+                  Command="{Binding OpenAssetsRootFolderCommand}"
+                  ToolTip.Tip="Open the local Assets directory in Explorer">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Width="13" Height="13" Foreground="{StaticResource TextSecondary}"
+                        Data="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
+              <TextBlock Text="Assets" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ================================================================ -->
+    <!-- MAIN WORKSPACE (SIDEBAR | SPLITTER | CONTENT + CONSOLE)          -->
+    <!-- ================================================================ -->
+    <Grid Grid.Row="1" ColumnDefinitions="315,1,*">
+
+      <!-- LEFT SIDEBAR: EVENTS EXPLORER -->
+      <Border Grid.Column="0"
+              Background="{StaticResource BgSidebar}">
+        <Grid RowDefinitions="Auto,Auto,Auto,*">
+          <!-- Sidebar Header -->
+          <DockPanel Grid.Row="0" Margin="14,14,14,8" LastChildFill="False">
+            <TextBlock Text="EVENTS EXPLORER"
+                       FontSize="10" FontWeight="Bold" LetterSpacing="1.1"
+                       Foreground="{StaticResource TextMuted}"
+                       VerticalAlignment="Center" />
+            <Border DockPanel.Dock="Right"
+                    Background="{StaticResource BgElevated}"
+                    BorderBrush="{StaticResource BorderStrong}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="7,1">
+              <TextBlock Text="{Binding FilteredEventsCounter}"
+                         FontSize="10" FontWeight="SemiBold"
+                         Foreground="{StaticResource TextSecondary}" />
+            </Border>
+          </DockPanel>
+
+          <!-- Search Input -->
+          <Grid Grid.Row="1" Margin="12,0,12,8">
+            <TextBox Text="{Binding SearchQuery, Mode=TwoWay}"
+                     Watermark="Search title, ID, or type..."
+                     Padding="10,6,28,6" />
+            <Button Classes="ghost"
+                    Content="&#x2715;"
+                    FontSize="10"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Margin="0,0,4,0"
+                    Padding="6,3"
+                    IsVisible="{Binding SearchQuery, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                    Command="{Binding ClearSearchCommand}"
+                    ToolTip.Tip="Clear search" />
+          </Grid>
+
+          <!-- Filter Pills -->
+          <WrapPanel Grid.Row="2" Margin="12,0,12,10" Orientation="Horizontal">
+            <Button Classes="pill" Classes.active="{Binding IsFilterAll}"
+                    Content="All" Command="{Binding SetFilterCommand}" CommandParameter="All"
+                    Margin="0,0,5,5" />
+            <Button Classes="pill" Classes.active="{Binding IsFilterLol}"
+                    Content="LoL" Command="{Binding SetFilterCommand}" CommandParameter="LoL"
+                    Margin="0,0,5,5" />
+            <Button Classes="pill" Classes.active="{Binding IsFilterTft}"
+                    Content="TFT" Command="{Binding SetFilterCommand}" CommandParameter="TFT"
+                    Margin="0,0,5,5" />
+            <Button Classes="pill" Classes.active="{Binding IsFilterUnity}"
+                    Content="Unity" Command="{Binding SetFilterCommand}" CommandParameter="Unity"
+                    Margin="0,0,5,5" />
+            <Button Classes="pill" Classes.active="{Binding IsFilterEmbed}"
+                    Content="Embed" Command="{Binding SetFilterCommand}" CommandParameter="Embed"
+                    Margin="0,0,5,5" />
+          </WrapPanel>
+
+          <!-- Events List -->
+          <Border Grid.Row="3" BorderBrush="{StaticResource BorderHairline}" BorderThickness="0,1,0,0">
+            <ListBox Classes="events"
+                     ItemsSource="{Binding FilteredEvents}"
+                     SelectedItem="{Binding SelectedEvent, Mode=TwoWay}">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Spacing="5">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Grid.Column="0"
+                                 Margin="0,0,6,0"
+                                 Text="{Binding Title}"
+                                 FontSize="12" FontWeight="SemiBold"
+                                 Foreground="{StaticResource TextPrimary}"
+                                 TextTrimming="CharacterEllipsis" />
+                      <!-- Local downloaded indicator dot -->
+                      <Border Grid.Column="1"
+                              IsVisible="{Binding IsDownloadedOnDisk}"
+                              Background="#132E24"
+                              BorderBrush="#1E523F"
+                              BorderThickness="1"
+                              CornerRadius="8"
+                              Padding="5,1"
+                              VerticalAlignment="Center"
+                              ToolTip.Tip="{Binding DownloadedSummary}">
+                        <TextBlock Text="&#x2713;" FontSize="9" FontWeight="Bold" Foreground="#34D399" />
+                      </Border>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <!-- Source Badge (LoL / TFT / URL) -->
+                      <Border Background="{Binding SourceBadgeBg}" CornerRadius="4" Padding="5,1">
+                        <TextBlock Text="{Binding SourceBadge}"
+                                   FontSize="9" FontWeight="Bold"
+                                   Foreground="{Binding SourceBadgeFg}" />
+                      </Border>
+
+                      <!-- Pipeline Type Badge -->
+                      <Border Background="{Binding TypeBadgeBg}" CornerRadius="4" Padding="5,1">
+                        <TextBlock Text="{Binding ShortTypeBadge}"
+                                   FontSize="9" FontWeight="SemiBold"
+                                   Foreground="{Binding TypeBadgeFg}" />
+                      </Border>
+
+                      <!-- Multi-link badge -->
+                      <Border IsVisible="{Binding HasMultipleLinks}"
+                              Background="#1C2433" CornerRadius="4" Padding="5,1">
+                        <TextBlock FontSize="9" Foreground="#94A3B8">
+                          <Run Text="{Binding LinkCount}" />
+                          <Run Text=" links" />
+                        </TextBlock>
+                      </Border>
+                    </StackPanel>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- VERTICAL SPLITTER -->
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+
+      <!-- RIGHT WORKSPACE: CONTENT + OUTPUT CONSOLE -->
+      <Grid x:Name="RightWorkspaceGrid" Grid.Column="2" RowDefinitions="*,Auto,190">
+
+        <!-- ============================================================ -->
+        <!-- MAIN CONTENT AREA (WELCOME DASHBOARD OR EVENT STUDIO)        -->
+        <!-- ============================================================ -->
+        <Grid Grid.Row="0" Background="{StaticResource BgDeep}">
+
+          <!-- 1. WELCOME DASHBOARD (NO EVENT SELECTED) -->
+          <ScrollViewer IsVisible="{Binding ShowWelcomeDashboard}"
+                        VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="780" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Margin="36,32" Spacing="24">
+              <!-- Welcome Header -->
+              <StackPanel Spacing="10" HorizontalAlignment="Center">
+                <Image Source="avares://RiftManager/Resources/Img/logo.png"
+                       Width="56" Height="56" HorizontalAlignment="Center" />
+                <TextBlock Text="Welcome to RiftManager"
+                           FontSize="26" FontWeight="Bold"
+                           Foreground="{StaticResource TextPrimary}"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="Select any League of Legends or Teamfight Tactics event from the sidebar to inspect links, download Unity bundles &amp; web embeds, and preview extracted assets."
+                           FontSize="13" Foreground="{StaticResource TextSecondary}"
+                           TextWrapping="Wrap" TextAlignment="Center" MaxWidth="560" />
+              </StackPanel>
+
+              <!-- KPI Cards -->
+              <UniformGrid Columns="4" HorizontalAlignment="Stretch">
+                <Border Classes="panel" Padding="16,14" Margin="0,0,10,0">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="ACTIVE EVENTS" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" />
+                    <TextBlock Text="{Binding TotalEventCount}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="16,14" Margin="0,0,10,0">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="LEAGUE OF LEGENDS" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" />
+                    <TextBlock Text="{Binding LolEventCount}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource AccentCyan}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="16,14" Margin="0,0,10,0">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="TEAMFIGHT TACTICS" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" />
+                    <TextBlock Text="{Binding TftEventCount}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource AccentGoldBright}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="16,14">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="ON DISK" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" />
+                    <TextBlock Text="{Binding DownloadedEventCount}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource AccentSuccess}" />
+                  </StackPanel>
+                </Border>
+              </UniformGrid>
+
+              <!-- Quick Actions -->
+              <Border Classes="panel" Padding="18,16">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="QUICK ACTIONS" FontSize="10" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource TextMuted}" />
+                  <WrapPanel Orientation="Horizontal">
+                    <Button Classes="gold" Click="OpenManualScrape_Click" Margin="0,0,10,8">
+                      <TextBlock Text="Scrape Custom Event URL" />
+                    </Button>
+                    <Button Classes="subtle" Command="{Binding DownloadRiotManifestsCommand}"
+                            IsEnabled="{Binding IsManifestButtonEnabled}"
+                            ToolTip.Tip="{Binding ManifestButtonTooltip}"
+                            ToolTip.ShowOnDisabled="True"
+                            Margin="0,0,10,8">
+                      <TextBlock Text="Download Riot Manifests" />
+                    </Button>
+                    <Button Classes="subtle" Command="{Binding OpenAssetsRootFolderCommand}" Margin="0,0,10,8">
+                      <TextBlock Text="Open Assets Folder" />
+                    </Button>
+                    <Button Classes="subtle" Command="{Binding OpenLogsFolderCommand}" Margin="0,0,0,8">
+                      <TextBlock Text="Open Logs Folder" />
+                    </Button>
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- 2. SELECTED EVENT STUDIO VIEW -->
+          <Grid IsVisible="{Binding HasSelectedEvent}"
+                RowDefinitions="Auto,*"
+                Margin="20,16,20,12">
+
+            <!-- HERO CARD -->
+            <Border Grid.Row="0"
+                    CornerRadius="10"
+                    ClipToBounds="True"
+                    Background="{StaticResource BgSurface}"
+                    Margin="0,0,0,14">
+              <Grid>
+                <Grid RowDefinitions="190,Auto">
+                  <!-- Banner Visual (clipped cleanly to top rounded corners) -->
+                  <Border Grid.Row="0" CornerRadius="10,10,0,0" ClipToBounds="True">
+                    <Grid>
+                      <!-- Sleek Hextech Gradient Fallback -->
+                      <Border>
+                        <Border.Background>
+                          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                            <GradientStop Color="#121E33" Offset="0" />
+                            <GradientStop Color="#0D1626" Offset="0.55" />
+                            <GradientStop Color="#1F1A12" Offset="1" />
+                          </LinearGradientBrush>
+                        </Border.Background>
+                      </Border>
+
+                      <!-- High-Res Event Banner -->
+                      <Image Source="{Binding SelectedBannerBitmap}"
+                             IsVisible="{Binding HasBannerImage}"
+                             Stretch="UniformToFill" />
+
+                      <!-- Smooth Dark Scrim -->
+                      <Border>
+                        <Border.Background>
+                          <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                            <GradientStop Color="#22090C11" Offset="0" />
+                            <GradientStop Color="#88090C11" Offset="0.55" />
+                            <GradientStop Color="#F2111722" Offset="1" />
+                          </LinearGradientBrush>
+                        </Border.Background>
+                      </Border>
+
+                      <!-- Top-left Back to Dashboard -->
+                      <Button Classes="ghost"
+                              Command="{Binding ClearSelectionCommand}"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Top"
+                              Margin="14,12"
+                              Background="#80090C11"
+                              Padding="9,4">
+                        <TextBlock Text="&#x2190; Dashboard" FontSize="11" Foreground="#E2E8F0" />
+                      </Button>
+
+                      <!-- Bottom-left Event Title & Pills -->
+                      <StackPanel VerticalAlignment="Bottom" Margin="20,0,20,16" Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <Border Background="{Binding SelectedEvent.SourceBadgeBg}" CornerRadius="4" Padding="7,2">
+                            <TextBlock Text="{Binding SelectedEvent.SourceBadge}"
+                                       FontSize="10" FontWeight="Bold"
+                                       Foreground="{Binding SelectedEvent.SourceBadgeFg}" />
+                          </Border>
+                          <Border Background="{Binding SelectedEvent.TypeBadgeBg}" CornerRadius="4" Padding="7,2">
+                            <TextBlock Text="{Binding SelectedEvent.DisplayType}"
+                                       FontSize="10" FontWeight="SemiBold"
+                                       Foreground="{Binding SelectedEvent.TypeBadgeFg}" />
+                          </Border>
+                          <Border IsVisible="{Binding SelectedEvent.IsDownloadedOnDisk}"
+                                  Background="#132E24" BorderBrush="#1E523F" BorderThickness="1"
+                                  CornerRadius="4" Padding="7,2">
+                            <TextBlock Text="{Binding SelectedEvent.DownloadedSummary}"
+                                       FontSize="10" FontWeight="SemiBold"
+                                       Foreground="#34D399" />
+                          </Border>
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding SelectedEvent.Title}"
+                                   FontSize="26" FontWeight="Bold"
+                                   Foreground="#FFFFFF"
+                                   TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+
+                  <!-- Hero Action Strip -->
+                  <Border Grid.Row="1"
+                          Background="{StaticResource BgSurface}"
+                          CornerRadius="0,0,10,10"
+                          BorderBrush="{StaticResource BorderHairline}"
+                          BorderThickness="0,1,0,0"
+                          Padding="20,12">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <!-- Quick Technical ID -->
+                      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="NAV ID" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" />
+                        <Border Background="#0A0E16" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1"
+                                CornerRadius="5" Padding="8,4">
+                          <TextBlock Text="{Binding SelectedEvent.NavigationItemId}"
+                                     FontFamily="Consolas, Cascadia Mono, monospace"
+                                     FontSize="11" Foreground="#CBD5E1" />
+                        </Border>
+                        <Button Classes="ghost"
+                                Click="CopyNavId_Click"
+                                ToolTip.Tip="Copy Navigation ID">
+                          <TextBlock Text="Copy ID" FontSize="11" />
+                        </Button>
+                      </StackPanel>
+
+                      <!-- Primary Action Buttons -->
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button Classes="subtle"
+                                Command="{Binding OpenSelectedEventFolderCommand}"
+                                IsVisible="{Binding SelectedEvent.IsDownloadedOnDisk}">
+                          <TextBlock Text="Open Folder" />
+                        </Button>
+
+                        <Button Classes="danger"
+                                Command="{Binding CancelActiveOperationCommand}"
+                                IsVisible="{Binding CanCancel}">
+                          <TextBlock Text="Cancel" />
+                        </Button>
+
+                        <Button Classes="gold"
+                                Command="{Binding DownloadSelectedEventCommand}"
+                                IsEnabled="{Binding !IsBusy}">
+                          <StackPanel Orientation="Horizontal" Spacing="7">
+                            <PathIcon Width="13" Height="13" Foreground="#090C11"
+                                      Data="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+                            <TextBlock Text="DOWNLOAD ASSETS" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </Grid>
+
+                <!-- Crisp 1px Overlay Border (prevents anti-aliasing corner bleed on banner) -->
+                <Border CornerRadius="10"
+                        BorderBrush="{StaticResource BorderStrong}"
+                        BorderThickness="1"
+                        IsHitTestVisible="False" />
+              </Grid>
+            </Border>
+
+            <!-- STUDIO TABS: OVERVIEW & DOWNLOADED ASSETS -->
+            <TabControl Grid.Row="1" Padding="0">
+
+              <!-- TAB 1: OVERVIEW & CONTEXT LINKS -->
+              <TabItem Header="Overview &amp; Links">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,10,0,0">
+                  <StackPanel Spacing="14">
+                    <!-- Technical Metadata Strip -->
+                    <UniformGrid Columns="3">
+                      <Border Classes="panel" Padding="14,10" Margin="0,0,10,0">
+                        <StackPanel Spacing="3">
+                          <TextBlock Text="PIPELINE ROUTE" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" />
+                          <TextBlock Text="{Binding SelectedEvent.DisplayType}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" />
+                        </StackPanel>
+                      </Border>
+                      <Border Classes="panel" Padding="14,10" Margin="0,0,10,0">
+                        <StackPanel Spacing="3">
+                          <TextBlock Text="EVENT LINKS" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" />
+                          <TextBlock Text="{Binding SelectedEvent.LinkCount}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AccentCyan}" />
+                        </StackPanel>
+                      </Border>
+                      <Border Classes="panel" Padding="14,10">
+                        <StackPanel Spacing="3">
+                          <TextBlock Text="ADDITIONAL CMS ASSETS" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" />
+                          <TextBlock Text="{Binding SelectedEvent.AdditionalAssetCount}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AccentGoldBright}" />
+                        </StackPanel>
+                      </Border>
+                    </UniformGrid>
+
+                    <!-- Context Links Card -->
+                    <Border Classes="panel" Padding="16,14">
+                      <StackPanel Spacing="10">
+                        <TextBlock Text="CONTEXT LINKS" FontSize="10" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource TextMuted}" />
+
+                        <TextBlock Text="This event uses standard CMS assets (background, icon, and detail page imagery) without interactive web embed links."
+                                   IsVisible="{Binding !SelectedEvent.HasLinks}"
+                                   FontSize="12" Foreground="{StaticResource TextSecondary}" />
+
+                        <ItemsControl ItemsSource="{Binding SelectedEvent.Model.MainEventLinks}"
+                                      IsVisible="{Binding SelectedEvent.HasLinks}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <Border Background="#0B1018" BorderBrush="{StaticResource BorderHairline}"
+                                      BorderThickness="1" CornerRadius="6" Padding="12,9" Margin="0,0,0,8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                  <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,10,0">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                      <TextBlock Text="{Binding DisplayName}"
+                                                 FontSize="12" FontWeight="SemiBold"
+                                                 Foreground="{StaticResource TextPrimary}" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Url}"
+                                               FontFamily="Consolas, Cascadia Mono, monospace"
+                                               FontSize="11" Foreground="{StaticResource TextMuted}"
+                                               TextTrimming="CharacterEllipsis" />
+                                  </StackPanel>
+
+                                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <Button Classes="ghost"
+                                            Content="Copy URL"
+                                            Tag="{Binding Url}"
+                                            Click="CopyTextTag_Click" />
+                                    <Button Classes="subtle"
+                                            Content="Open"
+                                            Padding="9,4"
+                                            FontSize="11"
+                                            Tag="{Binding Url}"
+                                            Click="OpenUrlTag_Click" />
+                                  </StackPanel>
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </ScrollViewer>
+              </TabItem>
+
+              <!-- TAB 2: DOWNLOADED ASSETS BROWSER & IMAGE PREVIEW -->
+              <TabItem Header="{Binding DownloadedAssetsTabHeader}">
+                <Grid Margin="0,10,0,0">
+                  <!-- Empty state when not downloaded -->
+                  <Border Classes="panel"
+                          IsVisible="{Binding !HasDownloadedAssets}"
+                          Padding="28">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                      <TextBlock Text="No downloaded assets yet"
+                                 FontSize="15" FontWeight="SemiBold"
+                                 Foreground="{StaticResource TextPrimary}"
+                                 HorizontalAlignment="Center" />
+                      <TextBlock Text="Click DOWNLOAD ASSETS above to fetch and extract files for this event. Extracted images and files will appear right here."
+                                 FontSize="12" Foreground="{StaticResource TextSecondary}"
+                                 TextWrapping="Wrap" TextAlignment="Center" MaxWidth="440" />
+                    </StackPanel>
+                  </Border>
+
+                  <!-- Split Asset List + Preview -->
+                  <Grid IsVisible="{Binding HasDownloadedAssets}"
+                        ColumnDefinitions="*,1,320">
+                    <!-- Left: Asset List -->
+                    <Border Grid.Column="0" Classes="panel">
+                      <Grid RowDefinitions="Auto,*">
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="8,8,8,6">
+                          <TextBox Grid.Column="0"
+                                   Margin="0,0,8,0"
+                                   Text="{Binding AssetSearchQuery, Mode=TwoWay}"
+                                   Watermark="Filter downloaded files (e.g. .png, audio, splash)..." />
+                          <Button Grid.Column="1" Classes="subtle"
+                                  Command="{Binding RefreshDownloadedAssetsForSelectedEventCommand}"
+                                  Content="Refresh" />
+                        </Grid>
+
+                        <ListBox Grid.Row="1"
+                                 Classes="assets"
+                                 ItemsSource="{Binding FilteredEventAssets}"
+                                 SelectedItem="{Binding SelectedAsset, Mode=TwoWay}"
+                                 DoubleTapped="AssetList_DoubleTapped">
+                          <ListBox.ItemTemplate>
+                            <DataTemplate>
+                              <Grid ColumnDefinitions="54,*,Auto">
+                                <Border Grid.Column="0"
+                                        Background="{Binding CategoryBadgeBg}"
+                                        CornerRadius="4" Padding="5,2"
+                                        HorizontalAlignment="Left" VerticalAlignment="Center">
+                                  <TextBlock Text="{Binding Category}"
+                                             FontSize="9" FontWeight="Bold"
+                                             Foreground="{Binding CategoryBadgeFg}" />
+                                </Border>
+                                <TextBlock Grid.Column="1"
+                                           Margin="0,0,8,0"
+                                           Text="{Binding RelativePath}"
+                                           FontSize="11.5" Foreground="{StaticResource TextPrimary}"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2"
+                                           Text="{Binding SizeFormatted}"
+                                           FontSize="10.5" Foreground="{StaticResource TextMuted}"
+                                           VerticalAlignment="Center" />
+                              </Grid>
+                            </DataTemplate>
+                          </ListBox.ItemTemplate>
+                        </ListBox>
+                      </Grid>
+                    </Border>
+
+                    <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+
+                    <!-- Right: Image Preview Panel -->
+                    <Border Grid.Column="2" Classes="panel" Padding="12">
+                      <Grid RowDefinitions="Auto,*,Auto">
+                        <TextBlock Grid.Row="0" Text="ASSET PREVIEW"
+                                   FontSize="10" FontWeight="Bold" LetterSpacing="1"
+                                   Foreground="{StaticResource TextMuted}"
+                                   Margin="0,0,0,8" />
+
+                        <Border Grid.Row="1"
+                                Background="#090C11"
+                                BorderBrush="{StaticResource BorderHairline}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                ClipToBounds="True">
+                          <Grid>
+                            <Image Source="{Binding SelectedAssetPreviewBitmap}"
+                                   IsVisible="{Binding HasSelectedAssetPreview}"
+                                   Stretch="Uniform"
+                                   Margin="8" />
+                            <TextBlock Text="Select an image asset (.png, .jpg, .webp) to preview it here."
+                                       IsVisible="{Binding !HasSelectedAssetPreview}"
+                                       FontSize="11.5" Foreground="{StaticResource TextMuted}"
+                                       TextWrapping="Wrap" TextAlignment="Center"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Margin="18" />
+                          </Grid>
+                        </Border>
+
+                        <StackPanel Grid.Row="2" Margin="0,10,0,0" Spacing="6"
+                                    IsVisible="{Binding SelectedAsset, Converter={x:Static ObjectConverters.IsNotNull}}">
+                          <TextBlock Text="{Binding SelectedAsset.FileName}"
+                                     FontSize="12" FontWeight="SemiBold"
+                                     Foreground="{StaticResource TextPrimary}"
+                                     TextTrimming="CharacterEllipsis" />
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Button Classes="accent" Padding="10,4" FontSize="11"
+                                    Content="Open"
+                                    Command="{Binding OpenFileWithDefaultAppCommand}"
+                                    CommandParameter="{Binding SelectedAsset.FullPath}" />
+                            <Button Classes="subtle" Padding="10,4" FontSize="11"
+                                    Content="Reveal in Explorer"
+                                    Command="{Binding OpenPathInExplorerCommand}"
+                                    CommandParameter="{Binding SelectedAsset.FullPath}" />
+                          </StackPanel>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </Grid>
+                </Grid>
+              </TabItem>
+            </TabControl>
+          </Grid>
+        </Grid>
+
+        <!-- HORIZONTAL SPLITTER -->
+        <GridSplitter Grid.Row="1"
+                      Height="3"
+                      ResizeDirection="Rows"
+                      IsVisible="{Binding IsConsoleExpanded}" />
+
+        <!-- ============================================================ -->
+        <!-- OUTPUT CONSOLE (PAKFORGE STYLE)                              -->
+        <!-- ============================================================ -->
+        <Border Grid.Row="2"
+                Background="{StaticResource BgSidebar}"
+                BorderBrush="{StaticResource BorderHairline}"
+                BorderThickness="0,1,0,0">
+          <Grid RowDefinitions="Auto,*">
+            <!-- Console Header -->
+            <Border Grid.Row="0"
+                    Height="32"
+                    Background="{StaticResource BgRail}"
+                    BorderBrush="{StaticResource BorderHairline}"
+                    BorderThickness="0,0,0,1"
+                    Padding="12,0">
+              <DockPanel LastChildFill="False">
+                <Button Classes="ghost"
+                        Click="ToggleConsole_Click"
+                        Padding="4,2"
+                        VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock x:Name="ConsoleChevronText" Text="&#x25BE;" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                    <TextBlock Text="OUTPUT CONSOLE"
+                               FontSize="10" FontWeight="Bold" LetterSpacing="1.1"
+                               Foreground="{StaticResource TextMuted}"
+                               VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+
+                <Border Background="{StaticResource BgElevated}"
+                        CornerRadius="8" Padding="6,1" Margin="8,0,0,0"
+                        VerticalAlignment="Center">
+                  <TextBlock Text="{Binding LogCountText}"
+                             FontSize="10" Foreground="{StaticResource TextSecondary}" />
+                </Border>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <Button Classes="ghost" Content="Copy" FontSize="11" Click="CopyLogs_Click" />
+                  <Button Classes="ghost" Content="Clear" FontSize="11" Command="{Binding ClearLogsCommand}" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
+
+            <!-- Console Body -->
+            <ScrollViewer x:Name="ConsoleScrollViewer"
+                          Grid.Row="1"
+                          IsVisible="{Binding IsConsoleExpanded}"
+                          Padding="10,6"
+                          VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding LogEntries}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <WrapPanel Orientation="Horizontal" Margin="0,1.5">
+                      <TextBlock Text="{Binding Timestamp}"
+                                 FontFamily="Consolas, Cascadia Mono, monospace"
+                                 FontSize="11" Foreground="#475569"
+                                 Margin="0,0,8,0" VerticalAlignment="Center" />
+
+                      <Border Background="{Binding BadgeBackground}"
+                              CornerRadius="3" Padding="5,1"
+                              Margin="0,0,8,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Badge}"
+                                   FontFamily="Consolas, Cascadia Mono, monospace"
+                                   FontSize="9.5" FontWeight="Bold"
+                                   Foreground="{Binding BadgeForeground}" />
+                      </Border>
+
+                      <TextBlock Text="{Binding Message}"
+                                 FontFamily="Consolas, Cascadia Mono, monospace"
+                                 FontSize="11.5"
+                                 Foreground="{Binding MessageForeground}"
+                                 TextWrapping="Wrap"
+                                 VerticalAlignment="Center" />
+
+                      <Button Classes="link"
+                              IsVisible="{Binding HasLink}"
+                              Content="{Binding LinkText}"
+                              Tag="{Binding LinkPath}"
+                              Click="OpenLogLink_Click"
+                              FontFamily="Consolas, Cascadia Mono, monospace"
+                              FontSize="11.5"
+                              FontWeight="SemiBold"
+                              VerticalAlignment="Center" />
+                    </WrapPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- ================================================================ -->
+    <!-- BOTTOM STATUS BAR                                                -->
+    <!-- ================================================================ -->
+    <Border Grid.Row="2"
+            Height="26"
+            Background="{StaticResource BgRail}"
+            BorderBrush="{StaticResource BorderHairline}"
+            BorderThickness="0,1,0,0"
+            Padding="14,0">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Ellipse Width="7" Height="7" Fill="{StaticResource AccentSuccess}" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding StatusMessage}"
+                     FontSize="11" Foreground="{StaticResource TextSecondary}"
+                     VerticalAlignment="Center" />
+        </StackPanel>
+
+        <ProgressBar Grid.Column="2"
+                     Width="140"
+                     IsIndeterminate="True"
+                     IsVisible="{Binding IsBusy}"
+                     VerticalAlignment="Center"
+                     Margin="12,0" />
+
+        <TextBlock Grid.Column="3"
+                   Text="{Binding AppVersion}"
+                   FontSize="10.5" Foreground="{StaticResource TextMuted}"
+                   VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

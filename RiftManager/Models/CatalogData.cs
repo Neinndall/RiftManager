@@ -1,4 +1,4 @@
-﻿namespace RiftManager.Models
+namespace RiftManager.Models
 {
     public class CatalogData
     {

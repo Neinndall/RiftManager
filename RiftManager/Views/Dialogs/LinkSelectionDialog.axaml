@@ -1,0 +1,92 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="RiftManager.Views.Dialogs.LinkSelectionDialog"
+        Title="Select Event Link"
+        Width="660"
+        MinWidth="520"
+        MaxHeight="580"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        Background="#0B0F15"
+        Icon="avares://RiftManager/Resources/Img/logo.ico">
+
+  <Border BorderBrush="#2A364B" BorderThickness="1" CornerRadius="8" Background="#0E131B">
+    <Grid RowDefinitions="Auto,*,Auto">
+      <!-- Header -->
+      <Border Grid.Row="0" Background="#111722" BorderBrush="#1C2433" BorderThickness="0,0,0,1" Padding="20,16">
+        <StackPanel Spacing="4">
+          <TextBlock Text="SELECT COMIC OR SUB-EVENT"
+                     FontSize="10" FontWeight="Bold" LetterSpacing="1.2"
+                     Foreground="#E5B85B" />
+          <TextBlock x:Name="EventTitleText"
+                     Text="Event Title"
+                     FontSize="18" FontWeight="Bold"
+                     Foreground="#F1F5F9" TextWrapping="Wrap" />
+          <TextBlock Text="This event contains multiple interactive links. Choose which one to download and extract."
+                     FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <!-- Studio Cards List -->
+      <ScrollViewer Grid.Row="1" MaxHeight="360" Padding="18,14" VerticalScrollBarVisibility="Auto">
+        <ItemsControl x:Name="LinksItemsControl">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Click="LinkCard_Click"
+                      Tag="{Binding}"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Stretch"
+                      Margin="0,0,0,10"
+                      Padding="14,12"
+                      Background="#111722"
+                      BorderBrush="#243044"
+                      BorderThickness="1"
+                      CornerRadius="8"
+                      Cursor="Hand">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,12,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="{Binding Title}"
+                                 FontSize="13" FontWeight="SemiBold"
+                                 Foreground="#F1F5F9" VerticalAlignment="Center" />
+                      <Border Background="#13263A" BorderBrush="#1E3A5F" BorderThickness="1"
+                              CornerRadius="4" Padding="6,2"
+                              IsVisible="{Binding MetagameId, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding MetagameId}"
+                                   FontSize="10" FontWeight="SemiBold"
+                                   Foreground="#38BDF8" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Url}"
+                               FontSize="11" Foreground="#64748B"
+                               TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+
+                  <Border Grid.Column="1" VerticalAlignment="Center"
+                          Background="#172438" CornerRadius="5" Padding="10,5">
+                    <TextBlock Text="Select &#x2192;" FontSize="11" FontWeight="SemiBold" Foreground="#38BDF8" />
+                  </Border>
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+
+      <!-- Footer -->
+      <Border Grid.Row="2" Background="#0B0F15" BorderBrush="#1C2433" BorderThickness="0,1,0,0" Padding="20,12">
+        <DockPanel LastChildFill="False">
+          <TextBlock x:Name="LinkCountText"
+                     Text="0 links available"
+                     FontSize="11" Foreground="#64748B"
+                     VerticalAlignment="Center" />
+          <Button Content="Cancel"
+                  Classes="subtle"
+                  DockPanel.Dock="Right"
+                  Click="Cancel_Click" />
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Border>
+</Window>
